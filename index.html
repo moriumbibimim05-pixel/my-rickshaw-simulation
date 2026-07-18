@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+
+
+
+<html lang="en">
+
+
+
+<head>
+
+
+
+    <meta charset="UTF-8">
+
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+    <title>Fixed Grid Tracking Dashboard</title>
+
+
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+
+</head>
+
+
+
+<body class="bg-gray-950 text-white font-sans p-6">
+
+
+
+
+
+
+
+    <div class="max-w-5xl mx-auto space-y-6">
+
+
+
+        
+
+
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+
+
+
+            <div class="bg-gray-900 p-4 rounded-lg border border-gray-800">
+
+
+
+                <div class="text-gray-400 text-sm font-medium">Total Rickshaws</div>
+
+
+
+                <div class="text-3xl font-bold text-blue-400 mt-1" id="m-total">10</div>
+
+
+
+            </div>
+
+
+
+            <div class="bg-gray-900 p-4 rounded-lg border border-gray-800">
+
+
+
+                <div class="text-gray-400 text-sm font-medium">Allowed Roads (Safe)</div>
+
+
+
+                <div class="text-3xl font-bold text-emerald-400 mt-1" id="m-allowed">0</div>
+
+
+
+            </div>
+
+
+
+            <div class="bg-gray-900 p-4 rounded-lg border border-gray-800">
+
+
+
+                <div class="text-gray-400 text-sm font-medium">Restricted Breach</div>
+
+
+
+                <div class="text-3xl font-bold text-red-500 mt-1" id="m-breach">0</div>
+
+
+
+            </div>
+
+
+
+            <div class="bg-gray-900 p-4 rounded-lg border border-gray-800">
+
+
+
+                <div class="text-gray-400 text-sm font-medium">Total Checks</div>
+
+
+
+                <div class="text-3xl font-bold text-yellow-500 mt-1" id="m-checks">1460</div>
+
+
+
+            </div>
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div class="bg-gray-900 p-6 rounded-lg border border-gray-800">
+
+
+
+            <div class="mb-4">
+
+
+
+                <div class="text-lg font-bold tracking-wide">Real-time Road Geofencing Grid</div>
+
+
+
+                <div class="flex gap-4 mt-2 text-xs text-gray-400">
+
+
+
+                    <span class="flex items-center gap-1">🟢 Normal/Safe Road</span>
+
+
+
+                    <span class="flex items-center gap-1">🔴 Restricted Road</span>
+
+
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+
+
+            <div class="relative w-full h-[450px] bg-black rounded-md border border-gray-800 overflow-hidden" id="map-frame">
+
+
+
+                
+
+
+
+                <!-- Horizontal Roads -->
+
+
+
+                <div class="absolute top-[15%] left-0 w-full h-[10%] bg-gray-900/60 border-y border-dashed border-gray-700 flex items-center px-4 text-xs font-mono text-gray-400">
+
+
+
+                    Road A (Allowed)
+
+
+
+                </div>
+
+
+
+                
+
+
+
+                <div class="absolute top-[45%] left-0 w-full h-[10%] bg-red-950/20 border-y border-dashed border-red-800/60 flex items-center px-4 text-xs font-mono text-red-400 bg-[radial-gradient(#ef4444_1px,transparent_1px)] [background-size:12px_12px] z-10">
+
+
+
+                    Road B (RESTRICTED ZONE)
+
+
+
+                </div>
+
+
+
+                
+
+
+
+                <div class="absolute top-[75%] left-0 w-full h-[10%] bg-gray-900/60 border-y border-dashed border-gray-700 flex items-center px-4 text-xs font-mono text-gray-400">
+
+
+
+                    Road C (Allowed)
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <!-- Vertical Roads -->
+
+
+
+                <div class="absolute top-0 left-[15%] w-[8%] h-full bg-gray-900/60 border-x border-dashed border-gray-700 flex justify-center text-xs font-mono text-gray-400 pt-3 [writing-mode:vertical-lr]">
+
+
+
+                    Road D (Allowed)
+
+
+
+                </div>
+
+
+
+                
+
+
+
+                <div class="absolute top-0 left-[45%] w-[8%] h-full bg-red-950/20 border-x border-dashed border-red-800/60 flex justify-center text-xs font-mono text-red-400 pt-3 [writing-mode:vertical-lr] bg-[radial-gradient(#ef4444_1px,transparent_1px)] [background-size:12px_12px] z-10">
+
+
+
+                    Road E (RESTRICTED ZONE)
+
+
+
+                </div>
+
+
+
+                
+
+
+
+                <div class="absolute top-0 left-[75%] w-[8%] h-full bg-gray-900/60 border-x border-dashed border-gray-700 flex justify-center text-xs font-mono text-gray-400 pt-3 [writing-mode:vertical-lr]">
+
+
+
+                    Road F (Allowed)
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div id="nodes-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
+
+
+
+            </div>
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div class="bg-gray-900 p-6 rounded-lg border border-gray-800">
+
+
+
+            <div class="text-lg font-bold tracking-wide mb-4">Violation Types Trend</div>
+
+
+
+            <div class="h-[220px]">
+
+
+
+                <canvas id="analytics-chart"></canvas>
+
+
+
+            </div>
+
+
+
+        </div>
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <script>
+
+
+
+        const layer = document.getElementById('nodes-layer');
+
+
+
+        let checks = 1460;
+
+
+
+
+
+
+
+        // রাস্তার মাঝখানের পজিশন
+
+
+
+        const hRoadCenters = [20, 50, 80]; // Horizontal Roads (A, B, C)
+
+
+
+        const vRoadCenters = [19, 49, 79]; // Vertical Roads (D, E, F)
+
+
+
+        const rickshawsData = []; 
+
+
+
+        const totalRickshaws = 10; 
+
+
+
+
+
+
+
+        function initGridFlow() {
+
+
+
+            layer.innerHTML = '';
+
+
+
+
+
+
+
+            for (let i = 0; i < totalRickshaws; i++) {
+
+
+
+                let isH = Math.random() > 0.5;
+
+
+
+                let roadIndex;
+
+
+
+
+
+
+
+                // লজিক: কমপক্ষে ৩টি রিকশাকে Restricted Road (Road B বা E)-তে বাধ্য করা হচ্ছে (roadIndex = 1)
+
+
+
+                if (i < 3) {
+
+
+
+                    roadIndex = 1; 
+
+
+
+                } else {
+
+
+
+                    roadIndex = Math.floor(Math.random() * 3); 
+
+
+
+                }
+
+
+
+
+
+
+
+                let x, y;
+
+
+
+                if (isH) {
+
+
+
+                    y = hRoadCenters[roadIndex]; 
+
+
+
+                    x = Math.floor(Math.random() * 80) + 10; 
+
+
+
+                } else {
+
+
+
+                    x = vRoadCenters[roadIndex]; 
+
+
+
+                    y = Math.floor(Math.random() * 80) + 10; 
+
+
+
+                }
+
+
+
+
+
+
+
+                const rickshawImageUrl = "rickshaw.png";
+
+
+
+
+
+
+
+                const rickshawHtml = `
+
+
+
+                    <img id="rickshaw-img-${i}" src="${rickshawImageUrl}" 
+
+
+
+                         style="width: 38px; height: 38px; object-fit: contain; transition: filter 0.3s ease;" 
+
+
+
+                         alt="rickshaw">
+
+
+
+                `;
+
+
+
+                
+
+
+
+                const dotElement = `
+
+
+
+                    <div id="rickshaw-wrapper-${i}" class="absolute transform -translate-x-1/2 -translate-y-1/2" 
+
+
+
+                         style="left: ${x}%; top: ${y}%; transition: left 2.5s linear, top 2.5s linear;">
+
+
+
+                         ${rickshawHtml}
+
+
+
+                    </div>
+
+
+
+                `;
+
+
+
+                layer.insertAdjacentHTML('beforeend', dotElement);
+
+
+
+
+
+
+
+                rickshawsData.push({ id: i, isH: isH, roadIndex: roadIndex, x: x, y: y });
+
+
+
+            }
+
+
+
+            
+
+
+
+            updateGridFlow();
+
+
+
+        }
+
+
+
+
+
+
+
+        function updateGridFlow() {
+
+
+
+            checks += Math.floor(Math.random() * 4) + 1;
+
+
+
+            document.getElementById('m-checks').innerText = checks;
+
+
+
+
+
+
+
+            let currentBreachCount = 0;
+
+
+
+            let currentSafeCount = 0;
+
+
+
+
+
+
+
+            rickshawsData.forEach(r => {
+
+
+
+                // মুভমেন্ট এবং বাউন্ডারি চেক (5% থেকে 95% এর মধ্যে থাকবে)
+
+
+
+                if (r.isH) {
+
+
+
+                    r.x += (Math.random() * 16) - 8; 
+
+
+
+                    if (r.x < 5) r.x = 5; 
+
+
+
+                    if (r.x > 95) r.x = 95; 
+
+
+
+                } else {
+
+
+
+                    r.y += (Math.random() * 16) - 8; 
+
+
+
+                    if (r.y < 5) r.y = 5; 
+
+
+
+                    if (r.y > 95) r.y = 95; 
+
+
+
+                }
+
+
+
+
+
+
+
+                // মোড় (Intersection) চেক - এগুলো Safe Zone 
+
+
+
+                let inIntersection = false;
+
+
+
+                if (r.isH) {
+
+
+
+                    // অনুভূমিক রিকশা যখন লম্বালম্বি রাস্তার মোড়ে থাকবে
+
+
+
+                    if ((r.x >= 14 && r.x <= 24) || (r.x >= 44 && r.x <= 54) || (r.x >= 74 && r.x <= 84)) {
+
+
+
+                        inIntersection = true;
+
+
+
+                    }
+
+
+
+                } else {
+
+
+
+                    // লম্বালম্বি রিকশা যখন অনুভূমিক রাস্তার মোড়ে থাকবে
+
+
+
+                    if ((r.y >= 15 && r.y <= 25) || (r.y >= 45 && r.y <= 55) || (r.y >= 75 && r.y <= 85)) {
+
+
+
+                        inIntersection = true;
+
+
+
+                    }
+
+
+
+                }
+
+
+
+
+
+
+
+                // ভায়োলেশন লজিক
+
+
+
+                let isViolating = false;
+
+
+
+                
+
+
+
+                // যদি মোড়ে (Safe Zone) না থাকে এবং Restricted Road এ থাকে, তাহলেই লাল হবে
+
+
+
+                if (!inIntersection) {
+
+
+
+                    if (r.roadIndex === 1) { // Road B অথবা Road E
+
+
+
+                        isViolating = true;
+
+
+
+                    }
+
+
+
+                }
+
+
+
+
+
+
+
+                // কাউন্ট আপডেট
+
+
+
+                if (isViolating) currentBreachCount++;
+
+
+
+                else currentSafeCount++;
+
+
+
+
+
+
+
+                // পজিশন এবং কালার আপডেট
+
+
+
+                const wrapper = document.getElementById(`rickshaw-wrapper-${r.id}`);
+
+
+
+                const img = document.getElementById(`rickshaw-img-${r.id}`);
+
+
+
+                
+
+
+
+                if (wrapper && img) {
+
+
+
+                    wrapper.style.left = `${r.x}%`;
+
+
+
+                    wrapper.style.top = `${r.y}%`;
+
+
+
+                    
+
+
+
+                    // কালার পরিবর্তন
+
+
+
+                    if(isViolating) {
+
+
+
+                        img.style.filter = 'drop-shadow(0px 0px 8px #ef4444)'; // Red (Restricted)
+
+
+
+                    } else {
+
+
+
+                        img.style.filter = 'drop-shadow(0px 0px 8px #10b981)'; // Green (Safe/Intersection)
+
+
+
+                    }
+
+
+
+                }
+
+
+
+            });
+
+
+
+
+
+
+
+            // ড্যাশবোর্ডে রিয়েল-টাইম নাম্বার শো করা
+
+
+
+            document.getElementById('m-breach').innerText = currentBreachCount;
+
+
+
+            document.getElementById('m-allowed').innerText = currentSafeCount;
+
+
+
+            document.getElementById('m-total').innerText = currentSafeCount + currentBreachCount;
+
+
+
+        }
+
+
+
+
+
+
+
+        initGridFlow();
+
+
+
+        // ২.৫ সেকেন্ড পরপর আপডেট হবে
+
+
+
+        setInterval(updateGridFlow, 2500);
+
+
+
+
+
+
+
+        // Chart setup
+
+
+
+        const ctx = document.getElementById('analytics-chart').getContext('2d');
+
+
+
+        new Chart(ctx, {
+
+
+
+            type: 'bar',
+
+
+
+            data: {
+
+
+
+                labels: ['Road B Entry', 'Road E Entry', 'Invalid U-Turn', 'Signal Cross'],
+
+
+
+                datasets: [{
+
+
+
+                    data: [18, 12, 5, 2],
+
+
+
+                    backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#6b7280'],
+
+
+
+                    borderWidth: 0,
+
+
+
+                    borderRadius: 4
+
+
+
+                }]
+
+
+
+            },
+
+
+
+            options: {
+
+
+
+                responsive: true,
+
+
+
+                maintainAspectRatio: false,
+
+
+
+                scales: {
+
+
+
+                    y: { beginAtZero: true, grid: { color: '#1f2937' }, ticks: { color: '#9ca3af' } },
+
+
+
+                    x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+
+
+
+                },
+
+
+
+                plugins: { legend: { display: false } }
+
+
+
+            }
+
+
+
+        });
+
+
+
+    </script>
+
+
+
+</body>
+
+
+
+</html>
